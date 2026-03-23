@@ -1,0 +1,20 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Data — never commit neural/EEG data (required for public repo)
+data_collection/data/*
+!data_collection/data/README.md
+processed_data/*.npz
+*.h5
+
+# Environments
+.env
+.venv/
+
+# Misc
+.DS_Store
+.idea/
+.vscode/
+
