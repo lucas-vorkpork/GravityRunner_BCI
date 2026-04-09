@@ -41,3 +41,12 @@ GAME_SPEED_INITIAL = 2
 GAME_SPEED_INCREMENT = 0.0005
 OBSTACLE_FREQUENCY_INITIAL = 3000  # ms between obstacles
 OBSTACLE_FREQUENCY_MIN = 1000
+
+# --- Pong tuning ---
+# These values are passed to ui/pong_ui.py GameManager(game_params=...)
+PONG_WINNING_SCORE = 7
+PONG_PLAYER_FALL_SPEED = 6.0
+PONG_PLAYER_LIFT_SPEED = 12.0
+PONG_AI_SPEED = 3
+PONG_BALL_SPEED_X = 7.0
+PONG_BALL_SPEED_Y = 4.5

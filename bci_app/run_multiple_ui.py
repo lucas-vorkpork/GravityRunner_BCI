@@ -29,6 +29,12 @@ from .config import (
     ADAPTIVE_SKIP_COLLECTION_IF_SOURCE,
     ADAPTIVE_SMOOTHING_ALPHA,
     ADAPTIVE_SOURCE_FOLDER,
+    PONG_AI_SPEED,
+    PONG_BALL_SPEED_X,
+    PONG_BALL_SPEED_Y,
+    PONG_PLAYER_FALL_SPEED,
+    PONG_PLAYER_LIFT_SPEED,
+    PONG_WINNING_SCORE,
 )
 from .game_controller import GameController
 from .inference_engine import InferenceEngine
@@ -58,10 +64,12 @@ class PongController:
         inference_engine: "InferenceEngine",
         force_keyboard: bool = False,
         use_proportional: bool = True,
+        game_params: dict | None = None,
     ):
         self._inf = inference_engine
         self._force_keyboard = force_keyboard
         self._use_proportional = use_proportional
+        self._game_params = game_params or {}
         self._running = False
         self._game_manager = None
 
@@ -76,7 +84,7 @@ class PongController:
         inlet = StreamInlet(eeg_streams[0], max_buflen=360) if eeg_streams else None
         keyboard_fallback = self._force_keyboard or (inlet is None)
 
-        self._game_manager = GameManager()
+        self._game_manager = GameManager(game_params=self._game_params)
         self._game_manager.eeg_interface = _InferenceEEGAdapter(
             self._inf,
             use_keyboard_fallback=keyboard_fallback,
@@ -191,6 +199,17 @@ def _run_data_collection_only(demo: bool) -> None:
         print(f"Collection complete. Latest file: {saved_csvs[-1]}")
     else:
         print("Collection ended, but no CSV was found.")
+
+
+def _get_pong_game_params_from_config() -> dict:
+    return {
+        "winning_score": PONG_WINNING_SCORE,
+        "player_fall_speed": PONG_PLAYER_FALL_SPEED,
+        "player_lift_speed": PONG_PLAYER_LIFT_SPEED,
+        "ai_speed": PONG_AI_SPEED,
+        "ball_speed_x": PONG_BALL_SPEED_X,
+        "ball_speed_y": PONG_BALL_SPEED_Y,
+    }
 
 
 def _get_training_paths_from_config() -> tuple[list[str], list[str] | None]:
@@ -316,7 +335,12 @@ def _run_pong_only() -> None:
     inf.set_threshold(0.5)
     inf.set_ref_floor(0.0)
 
-    game = PongController(inf, force_keyboard=False, use_proportional=True)
+    game = PongController(
+        inf,
+        force_keyboard=False,
+        use_proportional=True,
+        game_params=_get_pong_game_params_from_config(),
+    )
     print("Starting Pong...")
     game.start()
 
@@ -517,7 +541,12 @@ def _run_adaptive_flow(*, demo: bool, target_game: str) -> None:
         return
 
     if target_game == "pong":
-        game = PongController(inf, force_keyboard=demo, use_proportional=True)
+        game = PongController(
+            inf,
+            force_keyboard=demo,
+            use_proportional=True,
+            game_params=_get_pong_game_params_from_config(),
+        )
         print("\nStarting Pong...")
         game.start()
         return
